@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f3ed">
+    <meta name="description" content="Voice-first invoicing for small businesses in India.">
+    <title>BolBill | Voice invoicing</title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="BolBill home">
+          <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>BolBill</span>
+        </a>
+        <label class="language">
+          <span>Voice language</span>
+          <select id="language">
+            <option value="hinglish">Hinglish</option>
+            <option value="hindi">हिन्दी</option>
+            <option value="english">English (India)</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="intro">
+        <h1>Make a bill by speaking.</h1>
+        <p>Say who it’s for, what they bought and how much it costs.</p>
+      </div>
+      <div class="workspace">
+        <section class="voice-card" aria-labelledby="voice-title">
+          <div class="voice-main">
+            <p id="voice-status" class="voice-status" data-state="ready" role="status">Ready to listen</p>
+            <button id="mic" class="mic" type="button" aria-label="Start recording" aria-pressed="false">
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="11.5" y="4.5" width="9" height="15" rx="4.5" stroke="currentColor" stroke-width="2.4"/>
+                <path d="M7.5 15.5v1a8.5 8.5 0 0 0 17 0v-1M16 25v4M12 29h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <h2 id="voice-title">Speak your sale</h2>
+            <p id="voice-hint" class="voice-hint">Tap the mic to start.</p>
+          </div>
+          <div class="voice-details">
+            <div class="assistant-message" aria-live="polite">
+              <span class="assistant-label">BolBill</span>
+              <p id="feedback">Start with the customer’s name and item details.</p>
+              <div id="choices" class="choices" hidden></div>
+            </div>
+            <p id="heard" class="heard" hidden><span>Heard</span> <q id="heard-text"></q></p>
+            <div class="voice-tools">
+              <button id="sample" type="button" class="text-button">Try sample order</button>
+              <button id="mute" type="button" class="text-button" aria-pressed="false">Mute replies</button>
+            </div>
+            <details id="dictation">
+              <summary>Type or dictate with Wispr Flow</summary>
+              <label class="sr-only" for="transcript">What you want to say</label>
+              <textarea id="transcript" rows="3" maxlength="800" placeholder="Enter an order, a price, or a correction"></textarea>
+              <button id="apply-text" class="button button-light" type="button">Use these words</button>
+            </details>
+          </div>
+        </section>
+
+        <section class="bill-card" aria-labelledby="bill-title">
+          <div class="bill-head">
+            <div>
+              <h2 id="bill-title">Invoice preview</h2>
+              <p id="bill-meta">Your draft will appear here.</p>
+            </div>
+            <span id="badge" class="badge">Draft</span>
+          </div>
+          <div class="bill-parties">
+            <div><span>From</span><strong id="shop">My shop</strong></div>
+            <div><span>Bill to</span><strong id="customer">—</strong></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+              <tbody id="line-items"></tbody>
+            </table>
+            <p id="empty" class="empty">Start a voice order to add items.</p>
+          </div>
+          <div class="bill-total">
+            <div><span id="total-label">Total</span><small id="total-hint"></small></div>
+            <strong id="total">₹0.00</strong>
+          </div>
+          <div class="bill-actions">
+            <button id="edit" class="button button-outline" type="button">Edit draft</button>
+            <button id="confirm" class="button button-primary" type="button" disabled>Confirm invoice</button>
+            <button id="new" class="button button-outline" type="button" hidden>New invoice</button>
+            <button id="download" class="button button-primary" type="button" hidden>Download PDF</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-title">
+      <form id="edit-form">
+        <div class="dialog-head">
+          <h2 id="edit-title">Edit invoice draft</h2>
+          <button id="edit-cancel" class="text-button" type="button">Cancel</button>
+        </div>
+        <div class="edit-parties">
+          <label>Shop name<input name="shop" maxlength="80" required></label>
+          <label>Customer<input name="customer" maxlength="80"></label>
+        </div>
+        <div id="edit-lines"></div>
+        <div class="dialog-actions">
+          <button id="edit-add" class="button button-outline" type="button">Add item</button>
+          <button class="button button-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="edit-row">
+      <div class="edit-row">
+        <label>Item<input name="item" maxlength="100" required></label>
+        <label>Quantity<input name="quantity" type="number" min="1" max="9999" step="1" inputmode="numeric" required></label>
+        <label>Unit price (₹)<input name="price" type="number" min="0" max="999999.99" step="0.01" inputmode="decimal"></label>
+        <button type="button" class="text-button remove" aria-label="Remove item">Remove</button>
+      </div>
+    </template>
+  </body>
+</html>
